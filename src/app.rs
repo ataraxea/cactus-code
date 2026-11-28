@@ -17,6 +17,7 @@ pub struct Cactus {
     pub file_menu_open: bool,
     pub active_document: Option<usize>,
     pub error: Option<String>,
+    pub explorer: crate::ui::explorer::Explorer,
 }
 
 #[derive(Debug, Clone)]
@@ -25,6 +26,10 @@ pub enum Message {
     ToggleFileMenu,
     ResizeWindow(window::Direction),
     DismissFileMenu,
+    ExplorerResizeStart,
+    ExplorerResize(f32),
+    ExplorerResizeEnd,
+    ExplorerWindowResized(f32),
     MinimizeWindow,
     MaximizeWindow,
     CloseWindow,
@@ -166,6 +171,26 @@ impl Cactus {
                 Message::FolderSelected,
             ),
 
+            Message::ExplorerResizeStart => {
+                self.explorer.dragging = true;
+                Task::none()
+            }
+
+            Message::ExplorerResize(x) => {
+                self.explorer.resize(x);
+                Task::none()
+            }
+
+            Message::ExplorerResizeEnd => {
+                self.explorer.dragging = false;
+                Task::none()
+            }
+
+            Message::ExplorerWindowResized(width) => {
+                self.explorer.window_resized(width);
+                Task::none()
+            }
+
             Message::ToggleFileMenu => {
                 self.file_menu_open = !self.file_menu_open;
                 Task::none()
@@ -296,7 +321,13 @@ impl Cactus {
         let content = container(
             column![
                 titlebar::view(self.file_menu_open),
-                row![sidebar::view(self), workspace::view(self),].height(Length::Fill),
+                row![
+                    sidebar::view(self),
+                    sidebar::divider(self.explorer.dragging),
+                    workspace::view(self),
+                ]
+                .height(Length::Fill)
+                .width(Length::Fill),
                 statusbar::view(self),
             ]
             .width(Length::Fill)
