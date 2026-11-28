@@ -1,13 +1,14 @@
-use iced::widget::{button, column, container, scrollable, text};
-use iced::{Alignment, Border, Element, Length};
+use iced::widget::{Space, button, column, container, row, text, text_editor};
+use iced::{Alignment, Border, Element, Font, Length};
 
-use super::theme;
+use super::{tabs, theme};
 use crate::app::{Cactus, Message};
 
 fn action(label: &'static str, message: Message) -> Element<'static, Message> {
     button(text(label).size(13).color(theme::TEXT))
         .padding([8, 16])
-        .width(200)
+        .width(220)
+        .on_press(message)
         .style(|_, status| button::Style {
             background: match status {
                 button::Status::Hovered | button::Status::Pressed => Some(theme::HOVER.into()),
@@ -17,59 +18,70 @@ fn action(label: &'static str, message: Message) -> Element<'static, Message> {
             border: Border::default(),
             ..Default::default()
         })
-        .on_press(message)
         .into()
 }
 
 pub fn view(app: &Cactus) -> Element<'_, Message> {
+    let mut content = column![].width(Length::Fill).height(Length::Fill);
+
     if let Some(error) = &app.error {
-        return container(text(error).size(13).color(theme::DANGER))
-            .padding(20)
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .into();
-    }
-
-    if let Some(path) = &app.active_file {
-        let filename = path
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_default();
-
-        let tab = container(text(filename).size(12).color(theme::TEXT))
-            .padding([9, 16])
+        content = content.push(
+            container(
+                row![
+                    text(error).size(12).color(theme::TEXT),
+                    Space::new().width(Length::Fill),
+                    button(text("×")).on_press(Message::DismissError),
+                ]
+                .align_y(Alignment::Center),
+            )
+            .padding(8)
             .width(Length::Fill)
             .style(|_| container::Style {
-                background: Some(theme::SIDEBAR.into()),
+                background: Some(theme::DANGER.into()),
                 ..Default::default()
+            }),
+        );
+    }
+
+    if let Some(document) = app.active() {
+        let editor = text_editor(&document.content)
+            .font(Font::with_name("JetBrains Mono"))
+            .size(13)
+            .padding(12)
+            .height(Length::Fill)
+            .on_action(Message::Edit)
+            .style(|current_theme, status| {
+                let mut style = text_editor::default(current_theme, status);
+
+                style.background = theme::BACKGROUND.into();
+                style.border = Border::default();
+                style.value = theme::TEXT;
+                style.selection = theme::HOVER;
+
+                style
             });
 
-        let content = scrollable(
-            container(text(&app.file_content).size(13).color(theme::TEXT))
-                .padding(16)
-                .width(Length::Fill),
-        )
-        .height(Length::Fill);
+        content = content.push(tabs::view(app)).push(editor);
 
-        return column![tab, content]
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .into();
+        return content.into();
     }
 
     let welcome = column![
         text("cactus.").size(28).color(theme::ACCENT),
         column![
-            action("Open file", Message::PickFile),
-            action("Open folder", Message::OpenFolder),
+            action("Open file    Ctrl+O", Message::PickFile),
+            action("Open folder  Ctrl+Shift+O", Message::OpenFolder),
         ]
         .spacing(4),
     ]
     .spacing(24)
     .align_x(Alignment::Center);
 
-    container(welcome)
-        .center_x(Length::Fill)
-        .center_y(Length::Fill)
+    content
+        .push(
+            container(welcome)
+                .center_x(Length::Fill)
+                .center_y(Length::Fill),
+        )
         .into()
 }

@@ -11,6 +11,12 @@ fn main() -> iced::Result {
     iced::application(Cactus::default, Cactus::update, Cactus::view)
         .title("Cactus Code")
         .theme(Theme::Dark)
+        .subscription(|app: &Cactus| {
+            iced::Subscription::batch([
+                app.subscription(),
+                window::close_requests().map(|_| app::Message::CloseWindow),
+            ])
+        })
         .font(include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf").as_slice())
         .default_font(Font::with_name("JetBrains Mono"))
         .window(window::Settings {
@@ -18,6 +24,7 @@ fn main() -> iced::Result {
             min_size: Some(Size::new(640.0, 420.0)),
             decorations: false,
             resizable: true,
+            exit_on_close_request: false,
             ..Default::default()
         })
         .centered()

@@ -44,6 +44,9 @@ fn directory_tree<'a>(app: &'a Cactus, path: &Path, depth: usize) -> Column<'a, 
             } else {
                 Message::OpenFile(entry.path.clone())
             };
+            let active = app
+                .active()
+                .is_some_and(|document| document.path == entry.path);
 
             let item = button(
                 row![
@@ -54,7 +57,15 @@ fn directory_tree<'a>(app: &'a Cactus, path: &Path, depth: usize) -> Column<'a, 
             )
             .padding([4, 8])
             .width(Length::Fill)
-            .style(flat_style)
+            .style(move |current_theme, status| {
+                let mut style = flat_style(current_theme, status);
+
+                if active {
+                    style.background = Some(iced::Color::from_rgb8(40, 44, 39).into());
+                }
+
+                style
+            })
             .on_press(message);
 
             tree = tree.push(

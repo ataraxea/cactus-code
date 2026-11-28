@@ -2,15 +2,35 @@ use iced::widget::{Space, container, row, text};
 use iced::{Alignment, Element, Length};
 
 use super::theme;
-use crate::app::Message;
+use crate::app::{Cactus, Message};
 
-pub fn view() -> Element<'static, Message> {
+pub fn view(app: &Cactus) -> Element<'_, Message> {
+    let (status, color) = match app.active() {
+        Some(document) if document.dirty => ("Modified", theme::MUTED),
+
+        Some(_) => ("Saved", theme::ACCENT),
+
+        None => ("Ready", theme::ACCENT),
+    };
+
+    let lines = app
+        .active()
+        .map(|document| format!("{} lines", document.content.line_count()))
+        .unwrap_or_default();
+
+    let name = app
+        .active()
+        .map(|document| document.name())
+        .unwrap_or_default();
+
     container(
         row![
-            text("Ready").size(11).color(theme::ACCENT),
+            text(status).size(11).color(color),
+            text(name).size(11).color(theme::MUTED),
             Space::new().width(Length::Fill),
+            text(lines).size(11).color(theme::MUTED),
             text("UTF-8").size(11).color(theme::MUTED),
-            text("v0.0.1").size(11).color(theme::MUTED),
+            text(env!("CARGO_PKG_VERSION")).size(11).color(theme::MUTED),
         ]
         .spacing(16)
         .align_y(Alignment::Center),
