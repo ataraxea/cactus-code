@@ -92,19 +92,6 @@ fn directory_tree<'a>(app: &'a Cactus, path: &Path, depth: usize) -> Column<'a, 
 pub fn view(app: &Cactus) -> Element<'_, Message> {
     let header = container(text("EXPLORER").size(11).color(theme::MUTED)).padding([10, 12]);
 
-    let open_button = button(
-        row![
-            icons::folder(false),
-            text("Open folder").size(12).color(theme::TEXT),
-        ]
-        .spacing(8)
-        .align_y(Alignment::Center),
-    )
-    .padding([8, 12])
-    .width(Length::Fill)
-    .style(flat_style)
-    .on_press(Message::OpenFolder);
-
     let mut content = column![
         header,
         rule::horizontal(1).style(|_| rule::Style {
@@ -112,8 +99,7 @@ pub fn view(app: &Cactus) -> Element<'_, Message> {
             radius: 0.0.into(),
             fill_mode: rule::FillMode::Full,
             snap: true,
-        }),
-        open_button,
+        })
     ];
 
     if let Some(root) = &app.root {

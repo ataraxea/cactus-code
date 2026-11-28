@@ -1,6 +1,5 @@
-use iced::{Alignment, Border, Element, Length};
-
 use iced::widget::{Space, button, column, container, mouse_area, row, text};
+use iced::{Alignment, Border, Element, Length};
 
 use super::{chrome, theme};
 use crate::app::Message;
@@ -84,8 +83,8 @@ pub fn menu() -> Element<'static, Message> {
 }
 
 pub fn view(open: bool) -> Element<'static, Message> {
-    let branding = container(text("cactus.").size(14).color(theme::ACCENT))
-        .padding([0, 12])
+    let branding = container(chrome::glyph(chrome::Glyph::Cactus, 20))
+        .center_x(40)
         .center_y(Length::Fill);
 
     let file = button(container(text("File").size(12)).center_y(Length::Fill))

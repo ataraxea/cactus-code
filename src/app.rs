@@ -23,6 +23,7 @@ pub struct Cactus {
 pub enum Message {
     DragWindow,
     ToggleFileMenu,
+    ResizeWindow(window::Direction),
     DismissFileMenu,
     MinimizeWindow,
     MaximizeWindow,
@@ -280,6 +281,11 @@ impl Cactus {
 
                     Message::CloseWindow => window::close(id),
 
+                    Message::ResizeWindow(direction) => window::latest().then(move |id| match id {
+                        Some(id) => window::drag_resize(id, direction),
+                        None => Task::none(),
+                    }),
+
                     _ => Task::none(),
                 }
             }),
@@ -304,7 +310,7 @@ impl Cactus {
             ..Default::default()
         });
 
-        if self.file_menu_open {
+        let interface: Element<'_, Message> = if self.file_menu_open {
             iced::widget::stack![
                 content,
                 iced::widget::mouse_area(
@@ -315,7 +321,7 @@ impl Cactus {
                 .on_press(Message::DismissFileMenu),
                 container(titlebar::menu()).padding(iced::Padding {
                     top: theme::TITLEBAR_HEIGHT,
-                    left: 78.0,
+                    left: 40.0,
                     right: 0.0,
                     bottom: 0.0,
                 }),
@@ -323,6 +329,8 @@ impl Cactus {
             .into()
         } else {
             content.into()
-        }
+        };
+
+        crate::ui::frame::view(interface)
     }
 }
