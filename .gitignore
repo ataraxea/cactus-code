@@ -1,0 +1,47 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Distribution and release artifacts
+/dist/
+/build/
+/release/
+/installer/output/
+*.msi
+*.AppImage
+*.deb
+*.rpm
+
+# IDE and editors
+/.vscode/
+/.idea/
+/.vs/
+*.swp
+*.swo
+*~
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+/cache/
+/temp/
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+.directory
+
+# macOS
+.DS_Store
