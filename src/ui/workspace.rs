@@ -44,9 +44,11 @@ pub fn view(app: &Cactus) -> Element<'_, Message> {
     }
 
     if let Some(document) = app.active() {
+        let language = crate::core::language::detect(&document.path);
         let editor = text_editor(&document.content)
             .font(Font::with_name("JetBrains Mono"))
             .size(13)
+            .highlight(language.syntax, iced::highlighter::Theme::Base16Ocean)
             .padding(12)
             .height(Length::Fill)
             .on_action(Message::Edit)

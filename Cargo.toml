@@ -11,7 +11,11 @@ iced = { version = "0.14", default-features = false, features = [
     "thread-pool",
     "x11",
     "wayland",
+    "highlighter",
+    "svg",
+    "advanced",
 ] }
+
 rfd = "0.18"
 
 [profile.release]

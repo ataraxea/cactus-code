@@ -1,7 +1,7 @@
 use iced::widget::{Row, button, column, container, row, scrollable, text};
 use iced::{Alignment, Border, Color, Element, Length};
 
-use super::theme;
+use super::{icons, theme};
 use crate::app::{Cactus, Message};
 
 pub fn view(app: &Cactus) -> Element<'_, Message> {
@@ -10,17 +10,24 @@ pub fn view(app: &Cactus) -> Element<'_, Message> {
     for (index, document) in app.documents.iter().enumerate() {
         let active = app.active_document == Some(index);
 
-        let label = button(text(document.name()).size(12).color(if active {
-            theme::TEXT
-        } else {
-            theme::MUTED
-        }))
+        let label = button(
+            row![
+                icons::file(&document.path),
+                text(document.name()).size(12).color(if active {
+                    theme::TEXT
+                } else {
+                    theme::MUTED
+                }),
+            ]
+            .spacing(8)
+            .align_y(Alignment::Center),
+        )
         .padding([0, 12])
         .height(30)
         .on_press(Message::SelectTab(index))
         .style(|_, status| button::Style {
             background: match status {
-                button::Status::Hovered => Some(theme::HOVER.into()),
+                button::Status::Hovered | button::Status::Pressed => Some(theme::HOVER.into()),
                 _ => None,
             },
             text_color: theme::TEXT,
@@ -41,7 +48,7 @@ pub fn view(app: &Cactus) -> Element<'_, Message> {
         .on_press(Message::CloseTab(index))
         .style(|_, status| button::Style {
             background: match status {
-                button::Status::Hovered => Some(theme::HOVER.into()),
+                button::Status::Hovered | button::Status::Pressed => Some(theme::HOVER.into()),
                 _ => None,
             },
             text_color: theme::TEXT,

@@ -160,6 +160,7 @@ impl Cactus {
             ),
 
             Message::FolderSelected(Some(path)) => {
+                let path = path.canonicalize().unwrap_or(path);
                 match filesystem::read_directory(&path) {
                     Ok(entries) => {
                         self.directories.clear();
