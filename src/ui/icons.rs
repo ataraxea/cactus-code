@@ -1,90 +1,169 @@
+use std::collections::HashMap;
 use std::path::Path;
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 use iced::widget::svg::{Handle, Svg};
 
-static FOLDER: OnceLock<Handle> = OnceLock::new();
-static FOLDER_OPEN: OnceLock<Handle> = OnceLock::new();
-static RUST: OnceLock<Handle> = OnceLock::new();
-static PYTHON: OnceLock<Handle> = OnceLock::new();
-static JAVASCRIPT: OnceLock<Handle> = OnceLock::new();
-static TYPESCRIPT: OnceLock<Handle> = OnceLock::new();
-static HTML: OnceLock<Handle> = OnceLock::new();
-static CSS: OnceLock<Handle> = OnceLock::new();
-static CONFIG: OnceLock<Handle> = OnceLock::new();
-static FILE: OnceLock<Handle> = OnceLock::new();
+static ICONS: LazyLock<HashMap<&'static str, Handle>> = LazyLock::new(|| {
+    let mut icons = HashMap::new();
 
-fn icon(cache: &'static OnceLock<Handle>, color: &str, path: &str) -> Svg<'static> {
-    let handle = cache.get_or_init(|| {
-        let source = format!(
-            r#"<svg xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24">
-                <path d="{path}"
-                    fill="none"
-                    stroke="{color}"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"/>
-            </svg>"#
-        );
+    macro_rules! load {
+            ($($name:literal),* $(,)?) => {
+                $(
+                    icons.insert(
+                        $name,
+                        Handle::from_memory(
+                            include_bytes!(
+                                concat!(
+                                    "../../assets/icons/files/",
+                                    $name,
+                                    ".svg"
+                                )
+                            ).as_slice()
+                        ),
+                    );
+                )*
+            };
+        }
 
-        Handle::from_memory(source.into_bytes())
-    });
+    load!(
+        "file",
+        "folder",
+        "folder-open",
+        "rust",
+        "python",
+        "javascript",
+        "typescript",
+        "react",
+        "html",
+        "css",
+        "sass",
+        "json",
+        "toml",
+        "yaml",
+        "xml",
+        "markdown",
+        "c",
+        "cpp",
+        "csharp",
+        "java",
+        "go",
+        "php",
+        "ruby",
+        "lua",
+        "database",
+        "console",
+        "powershell",
+        "git",
+        "github",
+        "docker",
+        "license",
+        "settings",
+        "image",
+        "svg",
+        "pdf",
+        "zip",
+        "text",
+        "editorconfig",
+        "visualstudio",
+        "dotnet",
+        "lock",
+    );
 
-    Svg::new(handle.clone()).width(14).height(14)
+    icons
+});
+
+fn get(name: &str) -> Svg<'static> {
+    let handle = ICONS
+        .get(name)
+        .or_else(|| ICONS.get("file"))
+        .expect("Default file icon is missing");
+
+    Svg::new(handle.clone()).width(16).height(16)
 }
 
 pub fn folder(expanded: bool) -> Svg<'static> {
-    if expanded {
-        icon(
-            &FOLDER_OPEN,
-            "#a0a0a0",
-            "M2 19V5H9L11 7H21V10
-             M2 19L6 10H23L19 19Z",
-        )
-    } else {
-        icon(&FOLDER, "#a0a0a0", "M2 5H9L11 7H22V20H2Z")
-    }
+    get(if expanded { "folder-open" } else { "folder" })
 }
 
 pub fn file(path: &Path) -> Svg<'static> {
+    let filename = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+
     let extension = path
         .extension()
         .and_then(|ext| ext.to_str())
         .unwrap_or_default()
         .to_ascii_lowercase();
 
-    const CODE: &str = "M8 5L2 12L8 19 M16 5L22 12L16 19";
+    let icon = match filename.as_str() {
+        ".gitignore" | ".gitattributes" | ".gitmodules" => "git",
 
-    const BRACES: &str = "M8 3H5V10L2 12L5 14V21H8
-         M16 3H19V10L22 12L19 14V21H16";
+        ".editorconfig" => "editorconfig",
 
-    match extension.as_str() {
-        "rs" => icon(
-            &RUST,
-            "#ce9178",
-            "M8 5L2 12L8 19
-             M16 5L22 12L16 19 M14 3L10 21",
-        ),
+        "dockerfile" | "docker-compose.yml" | "docker-compose.yaml" => "docker",
 
-        "py" | "pyw" => icon(&PYTHON, "#83a8d0", CODE),
+        "license" | "license.md" | "license.txt" => "license",
 
-        "js" | "jsx" | "mjs" | "cjs" => icon(&JAVASCRIPT, "#d5c17c", CODE),
+        "cargo.lock" | "package-lock.json" | "yarn.lock" => "lock",
 
-        "ts" | "tsx" => icon(&TYPESCRIPT, "#669acb", CODE),
+        "global.json" | "dotnet.config" => "dotnet",
 
-        "html" | "htm" => icon(&HTML, "#d28b70", CODE),
+        _ => match extension.as_str() {
+            "rs" => "rust",
+            "py" | "pyw" | "pyi" => "python",
+            "js" | "mjs" | "cjs" => "javascript",
+            "ts" | "mts" | "cts" => "typescript",
+            "jsx" | "tsx" => "react",
 
-        "css" | "scss" => icon(&CSS, "#8ca4d5", CODE),
+            "html" | "htm" => "html",
+            "css" => "css",
+            "scss" | "sass" => "sass",
 
-        "json" | "toml" | "yaml" | "yml" | "lock" => icon(&CONFIG, "#b5a58e", BRACES),
+            "json" | "jsonc" => "json",
+            "toml" => "toml",
+            "yaml" | "yml" => "yaml",
 
-        _ => icon(
-            &FILE,
-            "#8b8b8b",
-            "M5 2H15L20 7V22H5Z
-             M15 2V7H20
-             M8 12H17 M8 16H17",
-        ),
-    }
+            "xml" | "xaml" | "csproj" | "props" | "targets" => "xml",
+
+            "md" | "markdown" => "markdown",
+
+            "c" => "c",
+            "cpp" | "cc" | "cxx" | "h" | "hpp" => "cpp",
+
+            "cs" => "csharp",
+            "java" => "java",
+            "go" => "go",
+            "php" => "php",
+            "rb" => "ruby",
+            "lua" => "lua",
+
+            "sql" | "db" | "sqlite" => "database",
+
+            "sh" | "bash" | "bat" | "cmd" => "console",
+
+            "ps1" | "psm1" => "powershell",
+
+            "sln" | "slnx" => "visualstudio",
+
+            "ini" | "conf" | "config" | "env" => "settings",
+
+            "png" | "jpg" | "jpeg" | "webp" | "gif" | "ico" => "image",
+
+            "svg" => "svg",
+            "pdf" => "pdf",
+
+            "zip" | "rar" | "7z" | "gz" | "tar" => "zip",
+
+            "txt" | "log" => "text",
+            "lock" => "lock",
+
+            _ => "file",
+        },
+    };
+
+    get(icon)
 }

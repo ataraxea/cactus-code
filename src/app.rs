@@ -14,6 +14,7 @@ pub struct Cactus {
     pub root: Option<PathBuf>,
     pub directories: HashMap<PathBuf, Vec<FileEntry>>,
     pub documents: Vec<Document>,
+    pub file_menu_open: bool,
     pub active_document: Option<usize>,
     pub error: Option<String>,
 }
@@ -21,6 +22,8 @@ pub struct Cactus {
 #[derive(Debug, Clone)]
 pub enum Message {
     DragWindow,
+    ToggleFileMenu,
+    DismissFileMenu,
     MinimizeWindow,
     MaximizeWindow,
     CloseWindow,
@@ -148,6 +151,9 @@ impl Cactus {
     }
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
+        if !matches!(&message, Message::ToggleFileMenu) {
+            self.file_menu_open = false;
+        }
         match message {
             Message::OpenFolder => Task::perform(
                 async {
@@ -158,6 +164,16 @@ impl Cactus {
                 },
                 Message::FolderSelected,
             ),
+
+            Message::ToggleFileMenu => {
+                self.file_menu_open = !self.file_menu_open;
+                Task::none()
+            }
+
+            Message::DismissFileMenu => {
+                self.file_menu_open = false;
+                Task::none()
+            }
 
             Message::FolderSelected(Some(path)) => {
                 let path = path.canonicalize().unwrap_or(path);
@@ -271,9 +287,9 @@ impl Cactus {
     }
 
     pub fn view(&self) -> Element<'_, Message> {
-        container(
+        let content = container(
             column![
-                titlebar::view(),
+                titlebar::view(self.file_menu_open),
                 row![sidebar::view(self), workspace::view(self),].height(Length::Fill),
                 statusbar::view(self),
             ]
@@ -286,7 +302,27 @@ impl Cactus {
             background: Some(theme::BACKGROUND.into()),
             text_color: Some(theme::TEXT),
             ..Default::default()
-        })
-        .into()
+        });
+
+        if self.file_menu_open {
+            iced::widget::stack![
+                content,
+                iced::widget::mouse_area(
+                    iced::widget::Space::new()
+                        .width(Length::Fill)
+                        .height(Length::Fill)
+                )
+                .on_press(Message::DismissFileMenu),
+                container(titlebar::menu()).padding(iced::Padding {
+                    top: theme::TITLEBAR_HEIGHT,
+                    left: 78.0,
+                    right: 0.0,
+                    bottom: 0.0,
+                }),
+            ]
+            .into()
+        } else {
+            content.into()
+        }
     }
 }

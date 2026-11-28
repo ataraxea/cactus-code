@@ -14,5 +14,3 @@ pub const DANGER: Color = Color::from_rgb8(185, 45, 45);
 pub const TITLEBAR_HEIGHT: f32 = 34.0;
 pub const STATUSBAR_HEIGHT: f32 = 24.0;
 pub const SIDEBAR_WIDTH: f32 = 230.0;
-
-pub const FONT_SIZE: f32 = 12.0;

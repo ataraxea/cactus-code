@@ -5,6 +5,9 @@ edition = "2024"
 description = "A minimal and lightweight code editor"
 repository = "https://github.com/ataraxea/cactus-code"
 
+[features]
+gpu = ["iced/wgpu"]
+
 [dependencies]
 iced = { version = "0.14", default-features = false, features = [
     "tiny-skia",
@@ -17,6 +20,7 @@ iced = { version = "0.14", default-features = false, features = [
 ] }
 
 rfd = "0.18"
+two-face = { version = "0.4", default-features = false, features = ["syntect-fancy"] }
 
 [profile.release]
 opt-level = 3

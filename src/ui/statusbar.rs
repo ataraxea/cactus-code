@@ -26,7 +26,7 @@ pub fn view(app: &Cactus) -> Element<'_, Message> {
     let language = app
         .active()
         .map(|document| crate::core::language::detect(&document.path).name)
-        .unwrap_or("Plain Text");
+        .unwrap_or_else(|| "Plain Text".to_string());
 
     container(
         row![

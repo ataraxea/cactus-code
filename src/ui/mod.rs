@@ -1,3 +1,4 @@
+pub mod chrome;
 pub mod icons;
 pub mod sidebar;
 pub mod statusbar;
