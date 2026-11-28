@@ -1,6 +1,20 @@
 [package]
 name = "cactus-code"
-version = "0.1.0"
+version = "0.0.1"
 edition = "2024"
+description = "A minimal and lightweight code editor"
+repository = "https://github.com/ataraxea/cactus-code"
 
 [dependencies]
+iced = { version = "0.14", default-features = false, features = [
+    "tiny-skia",
+    "thread-pool",
+    "x11",
+    "wayland",
+] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
